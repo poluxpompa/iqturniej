@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fgOyNTuKFJk00xzJOevySVfYwVi+PvdowN08uh6ZbhE='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Yk4GFHx/b0QSlX8Gpz2LdCEMK7VMb0DYcBTrqM7HX5Y='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -141,11 +141,28 @@ html,body{overflow-x:clip}
 .cf i{position:absolute;width:16px;height:16px}
 .cta{margin:24px 0 0;justify-content:center;min-height:52px}
 .lv{display:grid;gap:2px}
-.lv>div{display:grid;grid-template-columns:8em minmax(0,1fr) 8.5em minmax(0,13em);gap:4px 20px;align-items:center;padding:12px 16px;background:var(--g)}
+.lv article{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,15em);grid-template-areas:"h d f" "h w f";gap:6px 28px;padding:22px;background:var(--g)}
 .lv .me{background:var(--o)}
-.lv b{font-size:20px;white-space:nowrap}
-.lv strong{display:block;font-size:20px;line-height:1.25}
-.lv .who{font-weight:700}
+.lv header{grid-area:h}
+.lv header b{font-size:15px;font-weight:700}
+.lv h3{font-size:26px;line-height:1.15;margin:2px 0 12px}
+.lv header p{font-size:15px;line-height:1.35;margin-top:8px}
+.crowd svg{display:block;width:100%;max-width:240px}
+.lv .me .crowd path:first-child{fill:#f8b79d}
+.lv dl{grid-area:d}
+.lv dt{font-weight:700;margin-top:10px}
+.lv dt:first-child{margin-top:0}
+.lv dd{margin:0}
+.lv figure{grid-area:f;margin:0}
+.ex{background:var(--w);padding:10px;border:2px solid var(--ink)}
+.ex .mx{max-width:100%}
+.ex .mx i{font-size:24px}
+.ex .say{font-size:16px;line-height:1.4}
+.ex .say.big{font-size:22px}
+.ex .say small{font-size:13px}
+.ex .solid{max-height:150px;background:none}
+.lv figcaption{font-size:14px;line-height:1.4;margin-top:8px}
+.lv .who{grid-area:w;font-weight:700;align-self:end}
 .lv .who span{display:block}
 .lv .who span+span{margin-top:10px}
 .lv small{display:block;font-size:15px;font-weight:400;line-height:1.35}
@@ -166,6 +183,10 @@ summary{cursor:pointer;font-size:20px;font-weight:700;padding:12px 0;border-top:
 .sol article{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:10px;align-content:start;font-size:16px}
 .sol .mx{max-width:190px}
 .sol .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:300px}
+@media(max-width:1000px){
+.lv article{grid-template-columns:minmax(0,14em) minmax(0,1fr);grid-template-areas:"h d" "h f" "h w"}
+.lv figure{max-width:320px}
+}
 @media(max-width:760px){
 .hand{grid-template-columns:1fr;min-height:0}
 .hand>svg{max-height:34vh;order:-1}
@@ -186,9 +207,8 @@ fieldset label{flex:1;padding:6px 12px}
 .solid{max-height:200px}
 .ft .btn{padding:12px 14px;flex:1}
 .ft .end{margin:0}
-.lv>div{grid-template-columns:minmax(0,1fr);padding:14px}
-.lv b,.lv strong{font-size:17px}
-.lv .pc{font-size:15px}
+.lv article{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "d" "f" "w";padding:16px}
+.lv figure{max-width:300px}
 .lv .who:empty{display:none}
 .seal>div{flex-basis:100px;padding:12px;min-height:150px}
 .seal h3{font-size:16px}
@@ -301,14 +321,19 @@ V(.55,[['3 drukarki drukują 3 plakaty w 3 minuty. Ile minut potrzebuje 12 druka
 V(.4,[['zorb','lim','tark','parl'],['gond','tum','sork','nerl'],['delb','fum','bork','morl'],['grylb','dem','zerk','sarl'],['wunt','lom','filk','turl'],['krand','pum','trusk','birl']].map(syl)),
 V(.27,[['Czapka','szalik','droższa','szalika',28,20],['Kubek','talerz','droższy','talerza',32,22],['Książka','zeszyt','droższa','zeszytu',39,27],['Plecak','piórnik','droższy','piórnika',74,60],['Lampka','budzik','droższa','budzika',56,40],['Parasol','pasek','droższy','paska',68,50]].map(price)),
 ...BR.map((b,i)=>it(3,[.39,.3,.24,.17][i],1.5,'Która bryła jest tą samą, tylko obróconą?',b.map(x=>({solid:x.q,opts:x.o,why:'To ta sama bryła po obróceniu. Pozostałe są odbite w lustrze albo inaczej zbudowane.'}))))];
-// lowest IQ, range, name (Wechsler scale), what it means, share of people on the normal curve
-const LV=[[130,'130 i więcej','Bardzo wysoki','Sprawnie rozwiązują złożone, nietypowe problemy. Same odkrywają ogólną zasadę, nawet gdy brakuje części informacji.','około 2% ludzi'],
-[120,'120-129','Wysoki','Łatwo zbierają informacje z wielu źródeł, łączą je i wyciągają wnioski. Dobrze radzą sobie z abstrakcyjnym materiałem.','około 7% ludzi'],
-[110,'110-119','Powyżej przeciętnej','Dużo uczą się samodzielnie, z książek i wykładów. Tak zwykle wygląda nauka na studiach.','około 16% ludzi'],
-[90,'90-109','Przeciętny','Szybko opanowują nowe czynności, gdy łączą czytanie z praktyką. W tym przedziale mieści się połowa ludzi.','około 50% ludzi'],
-[80,'80-89','Poniżej przeciętnej','Najlepiej uczą się w praktyce, z jasną instrukcją krok po kroku. Abstrakcyjne zadania zajmują im więcej czasu.','około 16% ludzi'],
-[70,'70-79','Pogranicze normy','Złożone zadania sprawiają im wyraźną trudność. Pomagają proste kroki, powtórki i wsparcie drugiej osoby.','około 7% ludzi'],
-[0,'poniżej 70','Bardzo niski','Sam wynik nie oznacza niepełnosprawności intelektualnej. Rozpoznaje ją specjalista, który ocenia też codzienne funkcjonowanie. W tej grze taki wynik często bierze się z pośpiechu albo zgadywania.','około 2% ludzi']];
+// lowest IQ, range, name (Wechsler scale), how they think, how they learn, people out of 100, "1 in N", typical score, example task
+const LV=[[130,'130 i więcej','Bardzo wysoki','Widzą wzór tam, gdzie inni widzą chaos. Trzymają w głowie kilka reguł naraz i sprawdzają je po kolei, aż jedna pasuje do wszystkiego.','Najszybciej uczą się sami, z trudnych tekstów i własnych prób. Długie powtarzanie łatwego materiału zwykle je nudzi.',2,44,137,23],
+[120,'120-129','Wysoki','Szybko łapią abstrakcyjne reguły i dobrze radzą sobie z zadaniami, które trzeba rozwiązać w kilku krokach.','Same zbierają informacje z wielu źródeł, łączą je i wyciągają wnioski bez podpowiedzi.',7,15,125,19],
+[110,'110-119','Powyżej przeciętnej','Sprawnie rozwiązują nowe problemy. Najtrudniejsze zadania też im wychodzą, tylko wymagają więcej czasu.','Dużo uczą się samodzielnie, z książek i wykładów. Tak zwykle wygląda nauka na studiach.',16,6,115,6],
+[90,'90-109','Przeciętny','Dobrze radzą sobie z problemami podobnymi do tych, które już znają. Nowe, abstrakcyjne zadania idą wolniej.','Szybko opanowują nowe czynności, gdy łączą czytanie z praktyką. W tym przedziale mieści się połowa ludzi.',50,2,100,12],
+[80,'80-89','Poniżej przeciętnej','Najpewniej czują się w konkretnych, praktycznych sprawach. Długie łańcuchy reguł sprawiają im trudność.','Najlepiej uczą się w praktyce, z jasną instrukcją krok po kroku i przykładem przed oczami.',16,6,85,15],
+[70,'70-79','Pogranicze normy','Abstrakcyjne i złożone zadania są dla nich wyraźnie trudne. Znajome, codzienne sprawy zwykle idą dobrze.','Pomagają im proste kroki, powtórki, przykłady i wsparcie drugiej osoby.',7,15,75,0],
+[0,'poniżej 70','Bardzo niski','Sam wynik nie oznacza niepełnosprawności intelektualnej. Rozpoznaje ją specjalista, który ocenia też codzienne funkcjonowanie.','W tej grze taki wynik najczęściej bierze się z pośpiechu, zmęczenia albo zgadywania. Warto spróbować jeszcze raz, na spokojnie.',2,44,62,14]];
+// a hundred little people, the level's share in colour
+const crowd=k=>{let on='',off='';for(let i=0;i<100;i++){const x=(i%20)*12+1,y=(i/20|0)*20+2,d=`M${x+5} ${y}a2.7 2.7 0 1 0 .01 0zM${x+1.4} ${y+17}v-6.3q0-3.6 3.6-3.6t3.6 3.6v6.3z`;if(i<k)on+=d;else off+=d}
+ return`<svg viewBox="0 0 240 100" role="img" aria-label="${k} na 100 osób"><path d="${off}" fill="#cfc9c4"/><path d="${on}" fill="${INK}"/></svg>`};
+// how often someone with a typical score of the level solves the example task (same model as the score)
+const solve=(c,i)=>{const{p,a}=ITEMS[i],b=-Math.log(p/(1-p))/1.702*Math.sqrt(2.89+a*a)/a;return Math.round(10/(1+Math.exp(-a*((c-100)/16.8-b))))};
 // share of people with a lower IQ, in percent
 const below=q=>{let s=0;for(let x=10;x<q;x+=.5)s+=Math.exp(-(((x+.25-100)/15)**2)/2);return Math.max(1,Math.min(99,Math.round(s*.5/(15*Math.sqrt(2*Math.PI))*100)))};
 const lv=q=>LV.find(x=>q>=x[0]);
@@ -329,8 +354,8 @@ const iq=(a,s)=>Math.round(est(a,s)[0]),span=(a,s)=>{const[m,e]=est(a,s);return`
 
 const KEY='turniej-iq-2',ALL=[0,1,2,3,4,5],fresh=()=>({v:'start',mode:'local',on:null,inc:null,done:ALL.map(()=>0),n:3,names:ALL.map(i=>`Gracz ${i+1}`),len:24,ord:[],turn:0,cur:0,rot:0,q:0,ans:ALL.map(()=>({})),used:ALL.map(()=>0),form:ALL,end:0,open:0});
 let S=fresh(),ask=false,ro,roll=0,just=0;
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{const t=sessionStorage.getItem(KEY);S=Object.assign(S,JSON.parse(t||localStorage.getItem(KEY)||'{}'));if(!t&&S.on){S.on=null;S.v='start'}}catch(e){}
+const save=()=>{try{const j=JSON.stringify(S);sessionStorage.setItem(KEY,j);if(!S.on)localStorage.setItem(KEY,j)}catch(e){}};
 const app=document.getElementById('app'),$=s=>app.querySelector(s),nm=i=>esc(S.names[i]),set=()=>SETS[S.len],who=()=>ALL.slice(0,S.n);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,total=()=>MIN[S.len]*60,tasks=n=>n==24?'24 zadania':'16 zadań';
@@ -353,12 +378,16 @@ async function net(code,host,got,fail){
  const id='turniej-iq-'+code,all=new Map();let mine=null,peer,link,off=false,ok=false,t=0;
  const push=()=>{if(!mine)return;const l=[mine,...all.values()];got(l);all.forEach((_,c)=>c.open&&c.send(l))};
  const again=()=>{if(off||t)return;t=setTimeout(()=>{t=0;link=null;peer.destroy();if(!off)up()},2500)};
- const up=host?()=>{peer=new Peer(id);peer.on('connection',c=>{if(all.size>11)return c.close();const bye=()=>{if(all.delete(c))push()};c.on('data',d=>{if(!d||typeof d.u!='string'||d.u.length>40||d.u==mine?.u||JSON.stringify(d).length>4000)return;d={u:d.u,n:String(d.n||'').slice(0,14),h:0,q:d.q,g:null,d:d.d,r:null};all.forEach((v,k)=>{if(k!=c&&v.u==d.u)all.delete(k)});all.set(c,d);push()});c.on('close',bye);c.on('error',bye)});
+ const up=host?()=>{peer=new Peer(id);peer.on('connection',c=>{if(all.size>11)return c.close();const bye=()=>{if(all.delete(c))push()};c.on('data',d=>{if(!d||typeof d.u!='string'||d.u.length>40||d.u==mine?.u||JSON.stringify(d).length>4000)return;d={u:d.u,n:String(d.n||'').slice(0,14),h:0,q:d.q,g:null,d:d.d,r:null};all.forEach((v,k)=>{if(k!=c&&v.u==d.u)all.delete(k)});if(!all.has(c)&&all.size>=5){c.send({full:1});return setTimeout(()=>c.close(),500)}all.set(c,d);push()});c.on('close',bye);c.on('error',bye)});
   peer.on('disconnected',()=>setTimeout(()=>{if(!off&&!peer.destroyed)peer.reconnect()},2000));peer.on('error',e=>{if(e.type=='unavailable-id')again()})}
- :()=>{peer=new Peer();peer.on('open',()=>{const c=link=peer.connect(id,{reliable:true});c.on('open',()=>{ok=true;if(mine)c.send(mine)});c.on('data',got);c.on('close',()=>{if(c==link)again()})});peer.on('error',e=>{if(e.type=='peer-unavailable'&&!ok){off=true;peer.destroy();fail('none')}else again()})};
- up();addEventListener('pagehide',()=>peer.destroy());
+ :()=>{const t0=Date.now();let w=0;peer=new Peer();
+ const dial=()=>{clearTimeout(w);if(off||peer.destroyed)return;const c=link=peer.connect(id,{reliable:true});w=setTimeout(()=>{if(c==link&&!c.open){link=null;c.close();dial()}},7000);
+  c.on('open',()=>{clearTimeout(w);ok=true;if(mine)c.send(mine)});c.on('data',d=>{if(d&&d.full){off=true;clearTimeout(w);peer.destroy();return fail('full')}got(d)});c.on('close',()=>{if(c==link)again()})};
+ peer.on('open',dial);peer.on('error',e=>{if(e.type!='peer-unavailable')return again();if(!ok&&Date.now()-t0>60000){off=true;peer.destroy();fail('none')}else{clearTimeout(w);w=setTimeout(dial,3000)}})};
+ up();addEventListener('pagehide',()=>peer.destroy());addEventListener('pageshow',e=>{if(e.persisted&&!off)location.reload()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!off&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()});
  return{set(p){mine=JSON.parse(JSON.stringify(p));if(host)push();else if(link&&link.open)link.send(mine)},leave(){off=true;peer.destroy()}}}
-async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Sprawdź kod albo poproś o nowy link.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
+async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Sprawdź kod albo poproś o nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
  try{const c=await net(o.code,o.P.h,l=>{if(S.on==o)sync(l)},bad);if(S.on!=o)return c.leave();N=c;pub()}catch(e){bad('net')}}
 const int=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0));
 // everything that arrives from other players is cleaned here before it is used
@@ -379,9 +408,9 @@ ${err?`<p class="err" role="alert">${err}</p>`:''}<form class="plate" style="--n
 :invite?row('n0','Imię lub nick',S.names[0],14,[0,1],`<button class="go" value="join">Dołącz do ${invite.toUpperCase()}</button>`,0)
 :row('n0','Imię lub nick',S.names[0],14,[0,1],'<button class="go" value="make">Stwórz pokój</button>',0)+row('code','Albo wpisz kod pokoju','',5,[0,1],'<button class="go" value="join">Dołącz</button>',1)}</form></div>`},
 lobby(){const H=boss(),P=S.on.P,busy=H&&H.g,link=roomLink();
-return`<div class="wrap"><h1>Pokój ${S.on.code.toUpperCase()}</h1><p class="lead">${!L.length?'Łączenie z pokojem...':busy?'Runda właśnie trwa. Wejdziesz do następnej.':'Wyślij znajomym ten link. Wszyscy zaczynacie test w tej samej chwili.'}</p>
+return`<div class="wrap"><h1>Pokój ${S.on.code.toUpperCase()}</h1><p class="lead">${!L.length?(S.on.P.h?'Otwieranie pokoju...':'Łączenie z pokojem. Osoba, która go założyła, musi mieć tę stronę otwartą.'):busy?'Runda właśnie trwa. Wejdziesz do następnej.':(S.on.P.h?'Wyślij znajomym ten link i wróć na tę stronę. Wszyscy zaczynacie test w tej samej chwili.':'Jesteś w pokoju. Wszyscy zaczynacie test w tej samej chwili.')}</p>
 <div class="row" style="margin-top:20px"><input id="link" class="link" readonly value="${esc(link)}" aria-label="Link do pokoju"><button class="btn" data-a="copy">Kopiuj link</button></div>
-<div class="seal">${L.slice(0,6).map((p,k)=>`<div><h3>${mark(k)} ${esc(p.n)}</h3><p>${p.u==P.u?'To Ty':p.h?'Prowadzi pokój':'Jest w pokoju'}</p></div>`).join('')}${L.length<2?'<div class="off"><h3>Wolne miejsce</h3><p>Czeka na drugą osobę</p></div>':''}</div>
+<div class="seal">${L.slice(0,6).map((p,k)=>`<div><h3>${mark(k)} ${esc(p.n)}</h3><p>${p.u==P.u?'To Ty':p.h?'Prowadzi pokój':'Jest w pokoju'}</p></div>`).join('')}${L.length&&L.length<6?`<div class="off"><h3>${6-L.length==1?'Jedno wolne miejsce':`Wolne miejsca: ${6-L.length}`}</h3><p>${L.length<2?'Czeka na drugą osobę':'W pokoju może być do 6 osób'}</p></div>`:''}</div>
 <div class="row">${P.h?`${pick('len','l3',[24,16],S.len,n=>`<b>${tasks(n)}</b>${MIN[n]} minut`)}<button class="btn" data-a="start" ${L.length<2?'disabled':''}>Zaczynamy test</button>`:`<b>${H?`Test uruchamia ${esc(H.n)}.`:''}</b>`}<button class="btn alt" data-a="leave">Wyjdź z pokoju</button></div><span id="l3" hidden>Długość testu</span></div>`},
 ready(){return`<div class="wrap" style="text-align:center"><h1>${nm(S.cur)}, zaraz zaczynasz</h1><div class="num clock" style="font-size:min(50vw,320px);padding:5vh 0">5</div><p class="lead">${tasks(S.len)}, ${MIN[S.len]} minut. Bez telefonu, kalkulatora i czatu.</p></div>`},
 wheel(){const n=S.n,w=360/n,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2)).join(' '),col=i=>['#fff',INK,'#ffd24a'][n%3==1&&i==n-1?1:i%3],on=S.ord.length;
@@ -415,7 +444,9 @@ const card=pl=>{const x=R[pl-1],on=pl>next,r=roll==pl,num=`<div class="num ${on|
 return`<div class="wrap"><h1>${!done?'Wyniki turnieju':n>1?`Wygrywa ${nm(R[0].i)}`:`${nm(R[0].i)}, oto Twój wynik`}</h1>
 <div class="pod" style="--c:${Math.min(n,3)}">${[2,1,3].filter(p=>p<=n).map(card).join('')}</div>${n>3?`<div class="rest">${[4,5,6].filter(p=>p<=n).map(card).join('')}</div>`:''}
 <div class="row cta">${roll?'':done?(S.on?`<button class="btn" data-a="again">${host?'Nowa runda':'Wróć do pokoju'}</button>`:'<button class="btn" data-a="quit">Nowy turniej</button>'):!host?`<b>Wyniki odsłania ${esc((boss()||{n:'osoba prowadząca'}).n)}</b>`:`<button class="btn" data-a="open">Odsłoń ${n>1?PLACE[next]:'wynik'}</button>`}</div></div>
-${done?`<div class="white"><div class="wrap"><section><h2>Co oznacza ${n>1?'Wasze':'Twoje'} IQ</h2><p class="txtp">IQ pokazuje, jak radzisz sobie z zadaniami na rozumowanie w porównaniu z innymi ludźmi. Średnia to 100, a około 68% ludzi ma wynik od 85 do 115. IQ nie mierzy wiedzy, kreatywności, charakteru ani pracowitości.</p><p class="txtp">Poniżej widać, jak zwykle uczą się i rozwiązują problemy osoby z danym wynikiem.</p><div class="lv">${LV.map(l=>{const w=R.filter(x=>lv(x.iq)==l);return`<div class="${w.length?'me':''}"><b>${l[1]}</b><span><strong>${l[2]}</strong>${l[3]}</span><span class="pc">${l[4]}</span><span class="who">${w.map(x=>`<span>${mark(x.i)} ${nm(x.i)}: ${x.iq}<small>wyżej niż ${below(x.iq)}% ludzi</small><small>zakres błędu ${span(S.ans[x.i],set())}</small></span>`).join('')}</span></div>`}).join('')}</div><p class="note">Zakres błędu pokazuje, gdzie z 95% prawdopodobieństwem leży prawdziwy wynik, bo żaden test nie mierzy IQ co do punktu. Przedziały i nazwy poziomów pochodzą ze skali Wechslera (WAIS-IV), a opisy uczenia się opierają się na pracy Gottfredson (1997).</p></section>
+${done?`<div class="white"><div class="wrap"><section><h2>Co oznacza ${n>1?'Wasze':'Twoje'} IQ</h2><p class="txtp">IQ pokazuje, jak radzisz sobie z zadaniami na rozumowanie w porównaniu z innymi ludźmi. Średnia to 100, a około 68% ludzi ma wynik od 85 do 115. IQ nie mierzy wiedzy, kreatywności, charakteru ani pracowitości.</p><p class="txtp">Poniżej każdy poziom po kolei: ile osób go osiąga, jak takie osoby zwykle myślą i uczą się, oraz prawdziwe zadanie z tego testu, które jest dla nich w sam raz trudne.</p><div class="lv">${LV.map(l=>{const w=R.filter(x=>lv(x.iq)==l),t=ITEMS[l[8]].v[0],n=solve(l[7],l[8]);return`<article class="${w.length?'me':''}"><header><b>${l[1]}</b><h3>${l[2]}</h3><div class="crowd">${crowd(l[5])}</div><p>${l[5]} na 100 osób, czyli mniej więcej 1 na ${l[6]}</p></header>
+<dl><dt>Jak myślą</dt><dd>${l[3]}</dd><dt>Jak się uczą</dt><dd>${l[4]}</dd></dl>
+<figure><div class="ex k${t.k}">${stim(t)}</div><figcaption><b>Przykład z testu.</b> Osoba z wynikiem około ${l[7]} rozwiązuje takie zadanie mniej więcej ${n} ${n==1?'raz':'razy'} na 10. ${t.why}</figcaption></figure><span class="who">${w.map(x=>`<span>${mark(x.i)} ${nm(x.i)}: ${x.iq}<small>wyżej niż ${below(x.iq)}% ludzi</small><small>zakres błędu ${span(S.ans[x.i],set())}</small></span>`).join('')}</span></article>`}).join('')}</div><p class="note">Zakres błędu pokazuje, gdzie z 95% prawdopodobieństwem leży prawdziwy wynik, bo żaden test nie mierzy IQ co do punktu. Przedziały i nazwy poziomów pochodzą ze skali Wechslera (WAIS-IV), a opisy uczenia się opierają się na pracy Gottfredson (1997).</p></section>
 <section><h2>Na tle innych ludzi</h2><div class="fig" style="height:${280+(n>>1)*40}px"><svg id="bell" role="img" aria-label="Rozkład IQ z wynikami graczy"></svg></div></section>
 <section><h2>${n>1?'Kto w czym był najlepszy':'Wynik po kolei'}</h2><div class="scroll"><table style="min-width:${110+n*76}px"><thead><tr><th></th>${R.map(x=>`<th>${nm(x.i)}</th>`).join('')}</tr></thead><tbody>
 ${[['IQ',x=>`<b>${x.iq}</b>`],['Poprawne',x=>`${x.ok} z ${S.len}`],['Czas',x=>mmss(x.t)],...KIND.map((k,j)=>[k,x=>{const s=set().filter(i=>ITEMS[i].k==j);return`${good(x.i,s)} z ${s.length}`}])].map(([h,f])=>`<tr><td>${h}</td>${R.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
