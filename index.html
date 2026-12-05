@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xuGdpOydIdgTRi1eCS2hOLq6VN81SMIM6kFUenAvCIM='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VrMxnK3B6vWru7Ls7EpxZyiVb/Lwr7Yt1z1ua72Wcq8='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -216,6 +216,8 @@ fieldset label{flex:1;padding:6px 12px}
 th,td{padding:10px 4px;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.alt{margin:18px 0 0;font-size:17px}
+.linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><rect width="1.7" height="5" fill="#1b1516"/></pattern>
@@ -369,7 +371,7 @@ const result=()=>(S.inc||who()).map(i=>({i,iq:iq(S.ans[i],set()),ok:good(i,set()
 const ROLL=p=>[0,3200,1700,1300][p]||800,PLACE=['','zwycięstwo','drugie miejsce','trzecie miejsce','czwarte miejsce','piąte miejsce','szóste miejsce'];
 const pick=(name,id,vals,cur,f)=>`<fieldset aria-labelledby="${id}">${vals.map(n=>`<label><input type="radio" name="${name}" id="${name}${n}" value="${n}" ${cur==n?'checked':''}><span>${f(n)}</span></label>`).join('')}</fieldset>`;
 let N=null,L=[],err='',invite='',relay='';
-const BUILD='mxak3p3o';
+const BUILD='mxakb1oy';
 const boss=()=>L.find(p=>p.h);
 const roomLink=()=>location.origin+location.pathname+'?v='+BUILD+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
@@ -421,7 +423,7 @@ return`<div class="wrap"><div class="top"><h1>Turniej IQ</h1>
 <div class="row"><div class="ctl"><span id="l0">Jak gracie?</span>${pick('mode','l0',['local','online'],S.mode,m=>m=='local'?'<b>Lokalnie</b>':'<b>Online</b>')}</div>${on?'':`<div class="ctl"><span id="l1">Ile osób gra?</span>${pick('num','l1',[1,2,3,4,5,6],S.n,n=>`<b>${n}</b>`)}</div><div class="ctl"><span id="l2">Długość testu</span>${pick('len','l2',[24,16],S.len,n=>`<b>${tasks(n)}</b>${MIN[n]} minut`)}</div>`}</div></div>
 ${err?`<p class="err" role="alert">${err}</p>`:''}<form class="plate" style="--n:${on?2:S.n}">${!on?who().map(i=>row('n'+i,'Imię lub nick',S.names[i],14,i==S.n-1?[0,1]:[0,1,2],i==S.n-1?'<button class="go">Start</button>':'',i)).join('')
 :invite?row('n0','Imię lub nick',S.names[0],14,[0,1],`<button class="go" value="join">Dołącz do ${invite.toUpperCase()}</button>`,0)
-:row('n0','Imię lub nick',S.names[0],14,[0,1],'<button class="go" value="make">Stwórz pokój</button>',0)+row('code','Albo wpisz kod pokoju','',5,[0,1],'<button class="go" value="join">Dołącz</button>',1)}</form></div>`},
+:row('n0','Imię lub nick',S.names[0],14,[0,1],'<button class="go" value="make">Stwórz pokój</button>',0)+row('code','Albo wpisz kod pokoju','',5,[0,1],'<button class="go" value="join">Dołącz</button>',1)}</form>${invite&&S.mode=='online'?`<p class="alt"><button type="button" class="linkish" data-a="own">Albo załóż własny pokój</button></p>`:''}</div>`},
 lobby(){const H=boss(),P=S.on.P,busy=H&&H.g,link=roomLink();
 return`<div class="wrap"><h1>Pokój ${S.on.code.toUpperCase()}</h1><p class="lead">${!L.length?(S.on.P.h?'Otwieranie pokoju...':'Łączenie z pokojem. Osoba, która go założyła, musi mieć tę stronę otwartą.'):busy?'Runda właśnie trwa. Wejdziesz do następnej.':(S.on.P.h?'Wyślij znajomym ten link i wróć na tę stronę. Wszyscy zaczynacie test w tej samej chwili.':'Jesteś w pokoju. Wszyscy zaczynacie test w tej samej chwili.')}</p>${relay=='bad'?'<p class="err" role="alert">Serwer gry nie odpowiada, więc inni Cię nie widzą. Sprawdź internet. Jeśli masz blokadę reklam, wyłącz ją dla iqturniej.pl i odśwież stronę.</p>':''}
 <div class="row" style="margin-top:20px"><input id="link" class="link" readonly value="${esc(link)}" aria-label="Link do pokoju"><button class="btn" data-a="copy">Kopiuj link</button></div>
@@ -499,7 +501,7 @@ copy(b){const i=$('#link');i.select();const ok=()=>{b.textContent='Skopiowane'};
 start(){const o=S.on;o.rd=(o.rd||0)+1;o.mix=o.mix||mixed(ALL);o.P.r=null;o.P.g={id:Math.random().toString(36).slice(2),len:S.len,p:L.slice(0,6).map((p,i)=>[p.u,p.n,o.mix[(i+o.rd)%6]])};pub()},
 show(){S.on.P.r={id:S.on.gid,o:0,w:who().filter(i=>S.done[i])};pub()},
 again(){const P=S.on.P;P.d=null;P.q=0;if(P.h)P.g=P.r=null;S.v='lobby';pub();draw();scrollTo(0,0)},
-leave(){if(N)N.leave();N=null;L=[];const{names,len}=S;S=Object.assign(fresh(),{names,len,mode:'online'});invite='';go('start')},edit(){go('start')},wait(){go('wait')},begin(){S.end=Date.now()+total()*1000;S.q=0;ask=false;go('test')},ask(){ask=true;draw()},back(){ask=false;draw()},next(){S.turn++;S.cur=S.ord[S.turn];go('wait')},final(){S.open=0;go('final')},
+own(){invite='';unhash();err='';draw()},leave(){if(N)N.leave();N=null;L=[];unhash();const{names,len}=S;S=Object.assign(fresh(),{names,len,mode:'online'});invite='';go('start')},edit(){go('start')},wait(){go('wait')},begin(){S.end=Date.now()+total()*1000;S.q=0;ask=false;go('test')},ask(){ask=true;draw()},back(){ask=false;draw()},next(){S.turn++;S.cur=S.ord[S.turn];go('wait')},final(){S.open=0;go('final')},
  quit(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Kliknij jeszcze raz, żeby skasować wyniki';return}const{names,len,n,mode}=S;S=Object.assign(fresh(),{names,len,n,mode});go('start')}};
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.a)ACT[b.dataset.a](b);
@@ -507,7 +509,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
  else if(b.dataset.o){const id=set()[S.q],A=S.ans[S.cur],od=order(id,task(id,S.cur).opts.length),o=od[+b.dataset.o];if(A[id]===o)delete A[id];else A[id]=o;save();if(S.on){S.on.P.q=Object.keys(A).length;pub()}
   app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',A[id]===od[+x.dataset.o]));$('[aria-current]').classList.toggle('done',A[id]!=null);if(ask){ask=false;draw()}}});
 app.addEventListener('submit',e=>{e.preventDefault();err='';names();
- if(S.mode=='online'){const make=e.submitter?.value=='make'&&!$('#code')?.value.trim(),code=make?rnd(5):(invite||$('#code').value).trim().toLowerCase();
+ if(S.mode=='online'){const sub=e.submitter?.value,make=sub=='make'||(!sub&&!invite&&!$('#code')?.value.trim()),code=make?rnd(5):(invite||$('#code').value).trim().toLowerCase();if(make){invite='';unhash()}
   if(!/^[a-z0-9]{5}$/.test(code)){err='Kod pokoju ma 5 znaków.';return draw()}
   const{names:m,len}=S;S=Object.assign(fresh(),{names:m,len,mode:'online'});S.on={code,gid:'',us:[],P:{u:rnd(16),n:m[0],h:make?1:0,q:0,g:null,d:null,r:null}};L=[];go('lobby');return enter()}
  const{names:m,len,n}=S;S=Object.assign(fresh(),{names:m,len,n,form:mixed(ALL)});if(n==1)S.ord=[0];go(n==1?'wait':'wheel')});
@@ -515,6 +517,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.name=='len'){S.len=+t.va
 app.addEventListener('focusin',e=>{if(/^n\d$/.test(e.target.id))e.target.select()});
 addEventListener('keydown',e=>{if(S.v!='test'||ask||e.ctrlKey||e.metaKey||e.altKey)return;const q=S.q+(e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0);if(q!=S.q&&set()[q]!=null){S.q=q;save();draw()}else if(/^[1-8]$/.test(e.key))app.querySelectorAll('[data-o]')[e.key-1]?.click()});
 // a link with #pokoj-abcde opens straight on joining that room
+const unhash=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
 const hash=()=>{const m=/^#pokoj-([a-z0-9]{5})$/.exec(location.hash);if(m&&(!S.on||S.on.code!=m[1])&&(S.on||S.v!='test')){if(N)N.leave();N=null;L=[];S.on=null;S.v='start';S.mode='online';invite=m[1];return true}};
 addEventListener('hashchange',()=>{if(hash())draw()});
 const fresher=()=>{if(BUILD=='dev')return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[a-z0-9]{4,20}$/.test(t)&&t!=BUILD&&!location.search.includes('v='+t)&&(S.v=='start'||S.v=='lobby'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})};
