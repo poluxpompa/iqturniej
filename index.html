@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hVF7gtU05T1E8jHF1bk7aaGoM7yOGqOykhs6NqCCBZw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4OkFLUB445q4pOj125nzUaeCeUx3HOtByMOFPo40bhY='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -368,9 +368,10 @@ const task=(id,i)=>ITEMS[id].v[S.form[i]],good=(i,ids)=>ids.filter(k=>S.ans[i][k
 const result=()=>(S.inc||who()).map(i=>({i,iq:iq(S.ans[i],set()),ok:good(i,set()),t:S.used[i]})).sort((a,b)=>b.iq-a.iq||a.t-b.t);
 const ROLL=p=>[0,3200,1700,1300][p]||800,PLACE=['','zwycięstwo','drugie miejsce','trzecie miejsce','czwarte miejsce','piąte miejsce','szóste miejsce'];
 const pick=(name,id,vals,cur,f)=>`<fieldset aria-labelledby="${id}">${vals.map(n=>`<label><input type="radio" name="${name}" id="${name}${n}" value="${n}" ${cur==n?'checked':''}><span>${f(n)}</span></label>`).join('')}</fieldset>`;
-let N=null,L=[],err='',invite='';
+let N=null,L=[],err='',invite='',relay='';
+const BUILD='mxajz11f';
 const boss=()=>L.find(p=>p.h);
-const roomLink=()=>location.href.split('#')[0]+'#pokoj-'+S.on.code;
+const roomLink=()=>location.origin+location.pathname+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
 // everybody publishes one small object, everybody receives the whole list, directly between browsers
 async function net(code,host,got,fail){
@@ -382,15 +383,18 @@ async function net(code,host,got,fail){
   if(p.h&&!boss)boss=p.u;const b=p.u==boss;all.set(p.u,{u:p.u,n:String(p.n||'').slice(0,14),h:b?1:0,q:p.q,g:b?p.g:null,d:p.d,r:b?p.r:null})};
  const list=()=>{const l=[...all.values()].slice(0,6);if(mine&&!all.has(mine.u)&&l.length<6)l.push({...mine,h:mine.u==boss?1:0});return l};
  const show=()=>{if(off)return;if(mine&&all.has(mine.u)&&!list().some(p=>p.u==mine.u)){off=true;ws&&ws.close();return fail('full')}got(list())};
+ const note=s=>{if(relay==s)return;relay=s;if(S.v=='lobby')draw()};
  const send=()=>{if(off||!mine)return;at=Date.now();const k=JSON.stringify({...mine,q:0});
-  fetch(T,{method:'POST',body:JSON.stringify(mine)}).then(r=>{if(!r.ok)throw r;sent=k}).catch(()=>{sent='';clearTimeout(tm);tm=setTimeout(send,8000)})};
+  fetch(T,{method:'POST',body:JSON.stringify(mine)}).then(r=>{if(!r.ok)throw r;sent=k}).catch(()=>{sent='';note('bad');clearTimeout(tm);tm=setTimeout(send,8000)})};
  const open=()=>{if(off)return;ws=new WebSocket(T.replace('https:','wss:')+'/ws?since='+last);
-  ws.onmessage=e=>{try{take(JSON.parse(e.data));show()}catch(x){}};ws.onclose=()=>{if(!off)setTimeout(open,3000)}};
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);take(m);if(mine&&m.event=='message'&&String(m.message).includes(JSON.stringify(mine.u)))note('ok');show()}catch(x){}};ws.onclose=()=>{if(!off)setTimeout(open,3000)}};
  if(host)boss='';
  const old=await fetch(T+'/json?poll=1&since=all').then(r=>{if(!r.ok)throw Error('relay');return r.text()});
  for(const s of old.split('\n'))if(s.trim())try{take(JSON.parse(s))}catch(e){}
- if(!host&&!boss){off=true;return fail('none'),{set(){},leave(){}}}
- open();show();
+ relay='wait';open();
+ if(!host&&!boss){for(let i=0;i<40&&!boss&&!off;i++)await new Promise(r=>setTimeout(r,500));if(!boss){off=true;ws&&ws.close();return fail('none'),{set(){},leave(){}}}}
+ setTimeout(()=>{if(!off&&relay!='ok')note('bad')},12000);
+ show();
  // a player who already finished stays on the podium even after closing the tab
  addEventListener('pagehide',()=>{if(!off&&mine&&!mine.d)sent='',fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{})});
  addEventListener('pageshow',e=>{if(e.persisted&&!off)location.reload()});
@@ -398,7 +402,7 @@ async function net(code,host,got,fail){
    // progress alone is not worth a message: it travels with the next real change
    if(JSON.stringify({...mine,q:0})==sent)return;clearTimeout(tm);tm=setTimeout(send,Math.max(0,at+1500-Date.now()))},
   leave(){off=true;clearTimeout(tm);if(mine)fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{});ws&&ws.close()}}}
-async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Sprawdź kod albo poproś o nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
+async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Poproś osobę, która go założyła, żeby odświeżyła stronę, założyła nowy pokój i wysłała nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
  try{const c=await net(o.code,o.P.h,l=>{if(S.on==o)sync(l)},bad);if(S.on!=o)return c.leave();N=c;pub()}catch(e){bad('net')}}
 const int=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0));
 // everything that arrives from other players is cleaned here before it is used
@@ -419,7 +423,7 @@ ${err?`<p class="err" role="alert">${err}</p>`:''}<form class="plate" style="--n
 :invite?row('n0','Imię lub nick',S.names[0],14,[0,1],`<button class="go" value="join">Dołącz do ${invite.toUpperCase()}</button>`,0)
 :row('n0','Imię lub nick',S.names[0],14,[0,1],'<button class="go" value="make">Stwórz pokój</button>',0)+row('code','Albo wpisz kod pokoju','',5,[0,1],'<button class="go" value="join">Dołącz</button>',1)}</form></div>`},
 lobby(){const H=boss(),P=S.on.P,busy=H&&H.g,link=roomLink();
-return`<div class="wrap"><h1>Pokój ${S.on.code.toUpperCase()}</h1><p class="lead">${!L.length?(S.on.P.h?'Otwieranie pokoju...':'Łączenie z pokojem. Osoba, która go założyła, musi mieć tę stronę otwartą.'):busy?'Runda właśnie trwa. Wejdziesz do następnej.':(S.on.P.h?'Wyślij znajomym ten link i wróć na tę stronę. Wszyscy zaczynacie test w tej samej chwili.':'Jesteś w pokoju. Wszyscy zaczynacie test w tej samej chwili.')}</p>
+return`<div class="wrap"><h1>Pokój ${S.on.code.toUpperCase()}</h1><p class="lead">${!L.length?(S.on.P.h?'Otwieranie pokoju...':'Łączenie z pokojem. Osoba, która go założyła, musi mieć tę stronę otwartą.'):busy?'Runda właśnie trwa. Wejdziesz do następnej.':(S.on.P.h?'Wyślij znajomym ten link i wróć na tę stronę. Wszyscy zaczynacie test w tej samej chwili.':'Jesteś w pokoju. Wszyscy zaczynacie test w tej samej chwili.')}</p>${relay=='bad'?'<p class="err" role="alert">Serwer gry nie odpowiada, więc inni Cię nie widzą. Sprawdź internet. Jeśli masz blokadę reklam, wyłącz ją dla iqturniej.pl i odśwież stronę.</p>':''}
 <div class="row" style="margin-top:20px"><input id="link" class="link" readonly value="${esc(link)}" aria-label="Link do pokoju"><button class="btn" data-a="copy">Kopiuj link</button></div>
 <div class="seal">${L.slice(0,6).map((p,k)=>`<div><h3>${mark(k)} ${esc(p.n)}</h3><p>${p.u==P.u?'To Ty':p.h?'Prowadzi pokój':'Jest w pokoju'}</p></div>`).join('')}${L.length&&L.length<6?`<div class="off"><h3>${6-L.length==1?'Jedno wolne miejsce':`Wolne miejsca: ${6-L.length}`}</h3><p>${L.length<2?'Czeka na drugą osobę':'W pokoju może być do 6 osób'}</p></div>`:''}</div>
 <div class="row">${P.h?`${pick('len','l3',[24,16],S.len,n=>`<b>${tasks(n)}</b>${MIN[n]} minut`)}<button class="btn" data-a="start" ${L.length<2?'disabled':''}>Zaczynamy test</button>`:`<b>${H?`Test uruchamia ${esc(H.n)}.`:''}</b>`}<button class="btn alt" data-a="leave">Wyjdź z pokoju</button></div><span id="l3" hidden>Długość testu</span></div>`},
@@ -513,7 +517,9 @@ addEventListener('keydown',e=>{if(S.v!='test'||ask||e.ctrlKey||e.metaKey||e.altK
 // a link with #pokoj-abcde opens straight on joining that room
 const hash=()=>{const m=/^#pokoj-([a-z0-9]{5})$/.exec(location.hash);if(m&&(!S.on||S.on.code!=m[1])&&(S.on||S.v!='test')){if(N)N.leave();N=null;L=[];S.on=null;S.v='start';S.mode='online';invite=m[1];return true}};
 addEventListener('hashchange',()=>{if(hash())draw()});
-const start=d=>{if(d&&d.v&&d.n)S=Object.assign(fresh(),d);hash();draw();setInterval(tick,500);if(S.on)enter()};
+const fresher=()=>{if(BUILD=='dev')return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[a-z0-9]{4,20}$/.test(t)&&t!=BUILD&&!location.search.includes('v='+t)&&(S.v=='start'||S.v=='lobby'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})};
+addEventListener('visibilitychange',()=>{if(!document.hidden)fresher()});
+const start=d=>{fresher();if(d&&d.v&&d.n)S=Object.assign(fresh(),d);hash();draw();setInterval(tick,500);if(S.on)enter()};
 start();
 }
 </script></body></html>
