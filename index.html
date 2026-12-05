@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VrMxnK3B6vWru7Ls7EpxZyiVb/Lwr7Yt1z1ua72Wcq8='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yg3i5oQBmJUWcX0Ee5eiJRularmWRB6iTVKdZT1XVjc='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -223,7 +223,8 @@ th,td{padding:10px 4px;font-size:15px}
 <pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><rect width="1.7" height="5" fill="#1b1516"/></pattern>
 <pattern id="x" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0 0H6M0 0V6" stroke="#1b1516" stroke-width="2.2"/></pattern></defs></svg>
 <main id="app"></main>
-<script>
+<script>if(top!==self){document.documentElement.textContent='';throw Error('framed')}
+
 {
 const INK='#1b1516',FILL={w:'#fff',h:'url(#h)',b:INK,x:'url(#x)'};
 const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
@@ -371,50 +372,69 @@ const result=()=>(S.inc||who()).map(i=>({i,iq:iq(S.ans[i],set()),ok:good(i,set()
 const ROLL=p=>[0,3200,1700,1300][p]||800,PLACE=['','zwycięstwo','drugie miejsce','trzecie miejsce','czwarte miejsce','piąte miejsce','szóste miejsce'];
 const pick=(name,id,vals,cur,f)=>`<fieldset aria-labelledby="${id}">${vals.map(n=>`<label><input type="radio" name="${name}" id="${name}${n}" value="${n}" ${cur==n?'checked':''}><span>${f(n)}</span></label>`).join('')}</fieldset>`;
 let N=null,L=[],err='',invite='',relay='';
-const BUILD='mxakb1oy';
+const BUILD='mxakwsqd';
 const boss=()=>L.find(p=>p.h);
 const roomLink=()=>location.origin+location.pathname+'?v='+BUILD+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
 // everybody publishes one small object, everybody receives the whole list, directly between browsers
-async function net(code,host,got,fail){
- // every player posts its whole state to the room's topic; everyone reads the topic in order.
- // The first player marked as host owns the room; the first six players get the seats.
- const T='https://ntfy.sh/iqturniej-'+code,all=new Map();let mine=null,ws=null,last='all',off=false,boss=host?'':null,sent='',tm=0,at=0;
- const take=m=>{if(!m||m.event!='message')return;last=m.id;let p;try{p=JSON.parse(m.message)}catch(e){return}
-  if(!p||typeof p.u!='string'||!p.u||p.u.length>40)return;if(p.gone)return all.delete(p.u);
-  if(p.h&&!boss)boss=p.u;const b=p.u==boss;all.set(p.u,{u:p.u,n:String(p.n||'').slice(0,14),h:b?1:0,q:p.q,g:b?p.g:null,d:p.d,r:b?p.r:null})};
- const list=()=>{const l=[...all.values()].slice(0,6);if(mine&&!all.has(mine.u)&&l.length<6)l.push({...mine,h:mine.u==boss?1:0});return l};
- const show=()=>{if(off)return;if(mine&&all.has(mine.u)&&!list().some(p=>p.u==mine.u)){off=true;ws&&ws.close();return fail('full')}got(list())};
+async function net(code,host,got,fail,o){
+ // Every player posts its whole state to the room's topic; everyone reads the topic in order.
+ // Each message is signed with the player's own key and the player's id is the fingerprint of that key,
+ // so nobody can speak for somebody else. A counter stops old messages from being sent again.
+ // The first signed host message owns the room; the first six players get the seats.
+ const T='https://ntfy.sh/iqturniej-'+code,all=new Map(),seen=new Map(),keys=new Map(),te=new TextEncoder(),EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
+ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const print=async k=>b64(await crypto.subtle.digest('SHA-256',raw(k))).slice(0,22);
+ if(!o.k){const p=await crypto.subtle.generateKey(EC,true,['sign','verify']);o.k={d:await crypto.subtle.exportKey('jwk',p.privateKey),p:b64(await crypto.subtle.exportKey('raw',p.publicKey))}}
+ const me=await print(o.k.p),priv=await crypto.subtle.importKey('jwk',o.k.d,EC,false,['sign']);o.P.u=me;save();
+ let mine=null,ws=null,last='all',off=false,boss=null,first=false,sent='',tm=0,at=0,cnt=0,bye='',left=false,old=false,line=Promise.resolve();
  const note=s=>{if(relay==s)return;relay=s;if(S.v=='lobby')draw()};
- const send=()=>{if(off||!mine)return;at=Date.now();const k=JSON.stringify({...mine,q:0});
-  fetch(T,{method:'POST',body:JSON.stringify(mine)}).then(r=>{if(!r.ok)throw r;sent=k}).catch(()=>{sent='';note('bad');clearTimeout(tm);tm=setTimeout(send,8000)})};
+ // returns what the message says only if its signature, sender, room and counter are all right
+ const check=async w=>{if(!w||typeof w.m!='string'||typeof w.k!='string'||typeof w.s!='string'||w.m.length>3600||w.k.length>100||w.s.length>100)return;
+  let key=keys.get(w.k);if(!key){key=[await crypto.subtle.importKey('raw',raw(w.k),EC,false,['verify']),await print(w.k)];keys.set(w.k,key)}
+  if(!await crypto.subtle.verify(SG,key[0],raw(w.s),te.encode(w.m)))return;const p=JSON.parse(w.m);
+  if(!p||p.u!==key[1]||p.t!==code||!Number.isSafeInteger(p.c)||p.c<=(seen.get(p.u)||0))return;seen.set(p.u,p.c);return p};
+ const take=async m=>{if(!m||m.event!='message')return;let p;try{const w=JSON.parse(m.message);if(w&&w.v>2)fresher();if(w&&typeof w.u=='string'&&!w.m)old=true;p=await check(w)}catch(e){}
+  if(!p)return;if(p.u==me){cnt=Math.max(cnt,p.c);if(!p.gone)note('ok')}
+  if(p.gone)return all.delete(p.u);
+  if(p.h&&!first){boss=p.u;first=true}const b=p.u==boss;all.set(p.u,{u:p.u,n:String(p.n||'').slice(0,14),h:b?1:0,q:p.q,g:b?p.g:null,d:p.d,r:b?p.r:null})};
+ const list=()=>{const l=[...all.values()].slice(0,6);if(mine&&!all.has(me)&&l.length<6)l.push({...mine,h:me==boss?1:0});return l};
+ const show=()=>{if(off)return;if(host&&first&&boss!=me){off=true;ws&&ws.close();return fail('net')}
+  if(mine&&all.has(me)&&!list().some(p=>p.u==me)){off=true;ws&&ws.close();return fail('full')}got(list())};
+ const pack=async x=>{cnt=Math.max(Date.now(),cnt+1);const m=JSON.stringify({...x,t:code,c:cnt});return JSON.stringify({v:2,m,k:o.k.p,s:b64(await crypto.subtle.sign(SG,priv,te.encode(m)))})};
+ const send=async()=>{if(off||!mine)return;at=Date.now();const k=JSON.stringify({...mine,q:0});
+  // the goodbye is signed in advance, because a closing page has no time to sign anything
+  try{const body=await pack(mine);bye=await pack({u:me,gone:1});const r=await fetch(T,{method:'POST',body});if(!r.ok)throw r;sent=k;left=false}catch(e){sent='';note('bad');clearTimeout(tm);tm=setTimeout(send,8000)}};
  const open=()=>{if(off)return;ws=new WebSocket(T.replace('https:','wss:')+'/ws?since='+last);
-  ws.onmessage=e=>{try{const m=JSON.parse(e.data);take(m);if(mine&&m.event=='message'&&String(m.message).includes(JSON.stringify(mine.u)))note('ok');show()}catch(x){}};ws.onclose=()=>{if(!off)setTimeout(open,3000)}};
- if(host)boss='';
- const old=await fetch(T+'/json?poll=1&since=all').then(r=>{if(!r.ok)throw Error('relay');return r.text()});
- for(const s of old.split('\n'))if(s.trim())try{take(JSON.parse(s))}catch(e){}
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&m.event=='message'&&typeof m.id=='string')last=m.id;line=line.then(()=>take(m)).then(show).catch(()=>{})};ws.onclose=()=>{if(!off)setTimeout(open,3000)}};
+ const past=await fetch(T+'/json?poll=1&since=all').then(r=>{if(!r.ok)throw Error('relay');return r.text()});
+ for(const s of past.split('\n'))if(s.trim()){let m;try{m=JSON.parse(s)}catch(e){continue}if(m&&m.event=='message'&&typeof m.id=='string')last=m.id;await take(m)}
  relay='wait';open();
- if(!host&&!boss){for(let i=0;i<40&&!boss&&!off;i++)await new Promise(r=>setTimeout(r,500));if(!boss){off=true;ws&&ws.close();return fail('none'),{set(){},leave(){}}}}
+ if(!host&&!boss){for(let i=0;i<40&&!boss&&!off;i++)await new Promise(r=>setTimeout(r,500));if(!boss){off=true;ws&&ws.close();return fail(old?'old':'none'),{set(){},leave(){}}}}
  setTimeout(()=>{if(!off&&relay!='ok')note('bad')},12000);
  show();
  // a player who already finished stays on the podium even after closing the tab
- addEventListener('pagehide',()=>{if(!off&&mine&&!mine.d)sent='',fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{})});
- addEventListener('pageshow',e=>{if(e.persisted&&!off)location.reload()});
- return{set(p){mine=JSON.parse(JSON.stringify(p));if(host&&!boss)boss=mine.u;show();
+ addEventListener('pagehide',()=>{if(!off&&mine&&!mine.d&&bye){sent='';left=true;fetch(T,{method:'POST',body:bye,keepalive:true}).catch(()=>{})}});
+ addEventListener('pageshow',e=>{if(off)return;if(e.persisted)location.reload();else if(left)send()});
+ addEventListener('visibilitychange',()=>{if(!off&&!document.hidden&&left)send()});
+ return{set(p){mine=JSON.parse(JSON.stringify(p));if(host&&!first)boss=me;show();
    // progress alone is not worth a message: it travels with the next real change
    if(JSON.stringify({...mine,q:0})==sent)return;clearTimeout(tm);tm=setTimeout(send,Math.max(0,at+1500-Date.now()))},
-  leave(){off=true;clearTimeout(tm);if(mine)fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{});ws&&ws.close()}}}
-async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Poproś osobę, która go założyła, żeby odświeżyła stronę, założyła nowy pokój i wysłała nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
- try{const c=await net(o.code,o.P.h,l=>{if(S.on==o)sync(l)},bad);if(S.on!=o)return c.leave();N=c;pub()}catch(e){bad('net')}}
-const int=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0));
+  leave(){off=true;clearTimeout(tm);if(bye)fetch(T,{method:'POST',body:bye,keepalive:true}).catch(()=>{});ws&&ws.close()}}}
+async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Poproś osobę, która go założyła, żeby odświeżyła stronę, założyła nowy pokój i wysłała nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':w=='old'?'Osoba, która założyła pokój, ma otwartą starą wersję strony. Poproś ją, żeby odświeżyła stronę i założyła nowy pokój.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
+ try{const c=await net(o.code,o.P.h,l=>{if(S.on==o)sync(l)},bad,o);if(S.on!=o)return c.leave();N=c;pub()}catch(e){bad('net')}}
+const int=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0)),str=(x,n)=>typeof x=='string'?x.slice(0,n):'';
+const tidy={g:g=>g&&Array.isArray(g.p)&&str(g.id,24)?{id:str(g.id,24),len:g.len==16?16:24,p:g.p.slice(0,6).filter(x=>Array.isArray(x)&&str(x[0],40)).map(x=>[str(x[0],40),String(x[1]??'Gracz').slice(0,14),int(x[2],5)])}:null,
+ d:d=>d&&typeof d=='object'&&str(d.id,24)?{id:str(d.id,24),t:int(d.t,1200),a:Object.fromEntries(Object.entries(d.a&&typeof d.a=='object'?d.a:{}).slice(0,24).map(([a,b])=>[int(a,23),int(b,7)]))}:null,
+ r:r=>r&&typeof r=='object'&&str(r.id,24)?{id:str(r.id,24),o:int(r.o,6),w:[...new Set((Array.isArray(r.w)?r.w:[]).map(x=>int(x,5)))].slice(0,6)}:null};
 // everything that arrives from other players is cleaned here before it is used
 function sync(list){if(!S.on)return;const o=S.on;
- if(list){const m=new Map();for(const p of Array.isArray(list)?list:[])if(p&&typeof p.u=='string'&&p.u)m.set(p.u,{u:p.u,n:String(p.n||'Gracz').slice(0,14),h:p.h?1:0,q:int(p.q,24),g:p.g&&Array.isArray(p.g.p)?p.g:null,d:p.d||null,r:p.r||null});L=[...m.values()].sort((a,b)=>b.h-a.h||(a.u<b.u?-1:1))}
+ if(list){const m=new Map();for(const p of Array.isArray(list)?list:[])if(p&&str(p.u,40))m.set(str(p.u,40),{u:str(p.u,40),n:String(p.n||'Gracz').slice(0,14),h:p.h?1:0,q:int(p.q,24),g:tidy.g(p.g),d:tidy.d(p.d),r:tidy.r(p.r)});L=[...m.values()].sort((a,b)=>b.h-a.h||(a.u<b.u?-1:1))}
  const H=boss();
  if(H&&H.g&&H.g.id!=o.gid){const ps=H.g.p.slice(0,6),k=ps.findIndex(x=>x&&x[0]==o.P.u);
   if(k>=0){o.gid=H.g.id;o.us=ps.map(x=>String(x[0]));o.P.d=null;o.P.q=0;const f=fresh();Object.assign(S,{n:ps.length,names:ALL.map(i=>ps[i]?String(ps[i][1]).slice(0,14):f.names[i]),form:ALL.map(i=>ps[i]?int(ps[i][2],5):i),len:H.g.len==16?16:24,ord:ps.map((_,i)=>i),cur:k,turn:0,q:0,ans:f.ans,used:f.used,done:f.done,inc:null,open:0});S.end=Date.now()+5000+total()*1000;ask=false;roll=0;pub();return go('ready')}}
- if(o.gid)for(const p of L){const i=o.us.indexOf(p.u);if(i>=0&&i!=S.cur&&p.d&&p.d.id==o.gid){S.done[i]=1;S.used[i]=int(p.d.t,1200);S.ans[i]=Object.fromEntries(Object.entries(p.d.a||{}).map(([a,b])=>[int(a,23),int(b,7)]))}}
- if(H&&H.r&&H.r.id==o.gid&&S.done[S.cur]){if(S.v=='sealed'){S.inc=(Array.isArray(H.r.w)?H.r.w:[]).map(x=>int(x,S.n-1));S.open=0;return go('final')}if(S.v=='final'){if(!roll&&H.r.o>S.open)open();return}}
+ if(o.gid)for(const p of L){const i=o.us.indexOf(p.u);if(i>=0&&i!=S.cur&&p.d&&p.d.id==o.gid){S.done[i]=1;S.used[i]=p.d.t;S.ans[i]=p.d.a}}
+ if(H&&H.r&&H.r.id==o.gid&&S.done[S.cur]){if(S.v=='sealed'){S.inc=H.r.w.filter(x=>x<S.n);S.open=0;return go('final')}if(S.v=='final'){if(!roll&&H.r.o>S.open)open();return}}
  if(S.v=='lobby'||S.v=='sealed'){save();draw()}}
 const VIEW={
 start(){const tile=(r,c)=>svg([40,28,16].slice(0,c+1).map((z,k)=>sh(r,r==2?z*.92:z,'hwx'[(k+c)%3])).join(''));
@@ -498,7 +518,7 @@ const names=()=>who().forEach(i=>{const e=$('#n'+i);if(e)S.names[i]=e.value.trim
 const ACT={spin,finish,
 open(){if(!S.on)return open();const P=S.on.P;P.r={...P.r,o:S.open+1};pub()},
 copy(b){const i=$('#link');i.select();const ok=()=>{b.textContent='Skopiowane'};navigator.clipboard?.writeText(i.value).then(ok,()=>{if(document.execCommand('copy'))ok()})},
-start(){const o=S.on;o.rd=(o.rd||0)+1;o.mix=o.mix||mixed(ALL);o.P.r=null;o.P.g={id:Math.random().toString(36).slice(2),len:S.len,p:L.slice(0,6).map((p,i)=>[p.u,p.n,o.mix[(i+o.rd)%6]])};pub()},
+start(){const o=S.on;o.rd=(o.rd||0)+1;o.mix=o.mix||mixed(ALL);o.P.r=null;o.P.g={id:rnd(12),len:S.len,p:L.slice(0,6).map((p,i)=>[p.u,p.n,o.mix[(i+o.rd)%6]])};pub()},
 show(){S.on.P.r={id:S.on.gid,o:0,w:who().filter(i=>S.done[i])};pub()},
 again(){const P=S.on.P;P.d=null;P.q=0;if(P.h)P.g=P.r=null;S.v='lobby';pub();draw();scrollTo(0,0)},
 own(){invite='';unhash();err='';draw()},leave(){if(N)N.leave();N=null;L=[];unhash();const{names,len}=S;S=Object.assign(fresh(),{names,len,mode:'online'});invite='';go('start')},edit(){go('start')},wait(){go('wait')},begin(){S.end=Date.now()+total()*1000;S.q=0;ask=false;go('test')},ask(){ask=true;draw()},back(){ask=false;draw()},next(){S.turn++;S.cur=S.ord[S.turn];go('wait')},final(){S.open=0;go('final')},
@@ -522,7 +542,7 @@ const hash=()=>{const m=/^#pokoj-([a-z0-9]{5})$/.exec(location.hash);if(m&&(!S.o
 addEventListener('hashchange',()=>{if(hash())draw()});
 const fresher=()=>{if(BUILD=='dev')return;fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(/^[a-z0-9]{4,20}$/.test(t)&&t!=BUILD&&!location.search.includes('v='+t)&&(S.v=='start'||S.v=='lobby'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})};
 addEventListener('visibilitychange',()=>{if(!document.hidden)fresher()});
-const start=d=>{fresher();if(d&&d.v&&d.n)S=Object.assign(fresh(),d);hash();draw();setInterval(tick,500);if(S.on)enter()};
+const start=d=>{fresher();setInterval(fresher,120000);if(d&&d.v&&d.n)S=Object.assign(fresh(),d);hash();draw();setInterval(tick,500);if(S.on)enter()};
 start();
 }
 </script></body></html>
