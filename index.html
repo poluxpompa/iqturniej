@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4OkFLUB445q4pOj125nzUaeCeUx3HOtByMOFPo40bhY='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xuGdpOydIdgTRi1eCS2hOLq6VN81SMIM6kFUenAvCIM='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -369,9 +369,9 @@ const result=()=>(S.inc||who()).map(i=>({i,iq:iq(S.ans[i],set()),ok:good(i,set()
 const ROLL=p=>[0,3200,1700,1300][p]||800,PLACE=['','zwycięstwo','drugie miejsce','trzecie miejsce','czwarte miejsce','piąte miejsce','szóste miejsce'];
 const pick=(name,id,vals,cur,f)=>`<fieldset aria-labelledby="${id}">${vals.map(n=>`<label><input type="radio" name="${name}" id="${name}${n}" value="${n}" ${cur==n?'checked':''}><span>${f(n)}</span></label>`).join('')}</fieldset>`;
 let N=null,L=[],err='',invite='',relay='';
-const BUILD='mxajz11f';
+const BUILD='mxak3p3o';
 const boss=()=>L.find(p=>p.h);
-const roomLink=()=>location.origin+location.pathname+'#pokoj-'+S.on.code;
+const roomLink=()=>location.origin+location.pathname+'?v='+BUILD+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
 // everybody publishes one small object, everybody receives the whole list, directly between browsers
 async function net(code,host,got,fail){
