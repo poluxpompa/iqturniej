@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Yk4GFHx/b0QSlX8Gpz2LdCEMK7VMb0DYcBTrqM7HX5Y='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hVF7gtU05T1E8jHF1bk7aaGoM7yOGqOykhs6NqCCBZw='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -374,19 +374,30 @@ const roomLink=()=>location.href.split('#')[0]+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
 // everybody publishes one small object, everybody receives the whole list, directly between browsers
 async function net(code,host,got,fail){
- if(!window.Peer)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='peerjs.min.js';e.onload=ok;e.onerror=()=>no(Error('script'));document.head.append(e)});
- const id='turniej-iq-'+code,all=new Map();let mine=null,peer,link,off=false,ok=false,t=0;
- const push=()=>{if(!mine)return;const l=[mine,...all.values()];got(l);all.forEach((_,c)=>c.open&&c.send(l))};
- const again=()=>{if(off||t)return;t=setTimeout(()=>{t=0;link=null;peer.destroy();if(!off)up()},2500)};
- const up=host?()=>{peer=new Peer(id);peer.on('connection',c=>{if(all.size>11)return c.close();const bye=()=>{if(all.delete(c))push()};c.on('data',d=>{if(!d||typeof d.u!='string'||d.u.length>40||d.u==mine?.u||JSON.stringify(d).length>4000)return;d={u:d.u,n:String(d.n||'').slice(0,14),h:0,q:d.q,g:null,d:d.d,r:null};all.forEach((v,k)=>{if(k!=c&&v.u==d.u)all.delete(k)});if(!all.has(c)&&all.size>=5){c.send({full:1});return setTimeout(()=>c.close(),500)}all.set(c,d);push()});c.on('close',bye);c.on('error',bye)});
-  peer.on('disconnected',()=>setTimeout(()=>{if(!off&&!peer.destroyed)peer.reconnect()},2000));peer.on('error',e=>{if(e.type=='unavailable-id')again()})}
- :()=>{const t0=Date.now();let w=0;peer=new Peer();
- const dial=()=>{clearTimeout(w);if(off||peer.destroyed)return;const c=link=peer.connect(id,{reliable:true});w=setTimeout(()=>{if(c==link&&!c.open){link=null;c.close();dial()}},7000);
-  c.on('open',()=>{clearTimeout(w);ok=true;if(mine)c.send(mine)});c.on('data',d=>{if(d&&d.full){off=true;clearTimeout(w);peer.destroy();return fail('full')}got(d)});c.on('close',()=>{if(c==link)again()})};
- peer.on('open',dial);peer.on('error',e=>{if(e.type!='peer-unavailable')return again();if(!ok&&Date.now()-t0>60000){off=true;peer.destroy();fail('none')}else{clearTimeout(w);w=setTimeout(dial,3000)}})};
- up();addEventListener('pagehide',()=>peer.destroy());addEventListener('pageshow',e=>{if(e.persisted&&!off)location.reload()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!off&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()});
- return{set(p){mine=JSON.parse(JSON.stringify(p));if(host)push();else if(link&&link.open)link.send(mine)},leave(){off=true;peer.destroy()}}}
+ // every player posts its whole state to the room's topic; everyone reads the topic in order.
+ // The first player marked as host owns the room; the first six players get the seats.
+ const T='https://ntfy.sh/iqturniej-'+code,all=new Map();let mine=null,ws=null,last='all',off=false,boss=host?'':null,sent='',tm=0,at=0;
+ const take=m=>{if(!m||m.event!='message')return;last=m.id;let p;try{p=JSON.parse(m.message)}catch(e){return}
+  if(!p||typeof p.u!='string'||!p.u||p.u.length>40)return;if(p.gone)return all.delete(p.u);
+  if(p.h&&!boss)boss=p.u;const b=p.u==boss;all.set(p.u,{u:p.u,n:String(p.n||'').slice(0,14),h:b?1:0,q:p.q,g:b?p.g:null,d:p.d,r:b?p.r:null})};
+ const list=()=>{const l=[...all.values()].slice(0,6);if(mine&&!all.has(mine.u)&&l.length<6)l.push({...mine,h:mine.u==boss?1:0});return l};
+ const show=()=>{if(off)return;if(mine&&all.has(mine.u)&&!list().some(p=>p.u==mine.u)){off=true;ws&&ws.close();return fail('full')}got(list())};
+ const send=()=>{if(off||!mine)return;at=Date.now();const k=JSON.stringify({...mine,q:0});
+  fetch(T,{method:'POST',body:JSON.stringify(mine)}).then(r=>{if(!r.ok)throw r;sent=k}).catch(()=>{sent='';clearTimeout(tm);tm=setTimeout(send,8000)})};
+ const open=()=>{if(off)return;ws=new WebSocket(T.replace('https:','wss:')+'/ws?since='+last);
+  ws.onmessage=e=>{try{take(JSON.parse(e.data));show()}catch(x){}};ws.onclose=()=>{if(!off)setTimeout(open,3000)}};
+ if(host)boss='';
+ const old=await fetch(T+'/json?poll=1&since=all').then(r=>{if(!r.ok)throw Error('relay');return r.text()});
+ for(const s of old.split('\n'))if(s.trim())try{take(JSON.parse(s))}catch(e){}
+ if(!host&&!boss){off=true;return fail('none'),{set(){},leave(){}}}
+ open();show();
+ // a player who already finished stays on the podium even after closing the tab
+ addEventListener('pagehide',()=>{if(!off&&mine&&!mine.d)sent='',fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{})});
+ addEventListener('pageshow',e=>{if(e.persisted&&!off)location.reload()});
+ return{set(p){mine=JSON.parse(JSON.stringify(p));if(host&&!boss)boss=mine.u;show();
+   // progress alone is not worth a message: it travels with the next real change
+   if(JSON.stringify({...mine,q:0})==sent)return;clearTimeout(tm);tm=setTimeout(send,Math.max(0,at+1500-Date.now()))},
+  leave(){off=true;clearTimeout(tm);if(mine)fetch(T,{method:'POST',body:JSON.stringify({u:mine.u,gone:1}),keepalive:true}).catch(()=>{});ws&&ws.close()}}}
 async function enter(){const o=S.on,bad=w=>{if(S.on!=o)return;if(N)N.leave();N=null;L=[];S.on=null;S.mode='online';err=w=='none'?'Nie ma takiego pokoju. Sprawdź kod albo poproś o nowy link.':w=='full'?'Ten pokój jest pełny. Gra w nim już 6 osób.':'Nie udało się połączyć. Sprawdź internet i spróbuj jeszcze raz.';go('start')};
  try{const c=await net(o.code,o.P.h,l=>{if(S.on==o)sync(l)},bad);if(S.on!=o)return c.leave();N=c;pub()}catch(e){bad('net')}}
 const int=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0));
@@ -433,8 +444,8 @@ return`<div class="test"><div class="bar"><div class="wrap"><div class="row"><b>
 <div class="ft"><div class="wrap">${ask?`<div class="ask"><b>${miss?`Zadania bez odpowiedzi: ${miss}. Na pewno kończysz?`:'Wszystko uzupełnione. Kończysz?'}</b><span class="row"><button class="btn alt" data-a="back">Wracam</button><button class="btn" data-a="finish">Kończę test</button></span></div>`
 :`<button class="btn alt" data-go="${S.q-1}" ${S.q?'':'disabled'}>Wstecz</button>${S.q<n-1?`<button class="btn" data-go="${S.q+1}">Dalej</button>`:''}<button class="btn ${S.q<n-1?'alt':''} end" data-a="ask">Zakończ</button>`}</div></div></div>`},
 sealed(){if(S.on){const H=boss(),here=i=>L.find(p=>p.u==S.on.us[i]),all=who().every(i=>S.done[i]||!here(i)),host=S.on.P.h;return`<div class="wrap"><h1>${all?'Wszystkie testy skończone':`${nm(S.cur)}, to koniec testu`}</h1><p class="lead">${all?(host?'Odsłaniasz wyniki wszystkim naraz.':`Wyniki odsłania ${H?esc(H.n):'osoba prowadząca'}.`):'Wyniki są zamazane, dopóki nie skończą wszyscy.'}</p>
-<div class="seal">${who().map(i=>S.done[i]?`<div><h3>${mark(i)} ${nm(i)}</h3><div class="num blur" aria-label="Wynik ukryty">188</div></div>`:`<div class="off"><h3>${mark(i)} ${nm(i)}</h3><p>${here(i)?`Rozwiązuje: ${Math.min(S.len,here(i).q)} z ${S.len}`:'Brak połączenia'}</p></div>`).join('')}</div>
-${host?`<button class="btn" data-a="show" ${all?'':'disabled'}>Pokaż podium</button>`:''}</div>`}
+<div class="seal">${who().map(i=>S.done[i]?`<div><h3>${mark(i)} ${nm(i)}</h3><div class="num blur" aria-label="Wynik ukryty">188</div></div>`:`<div class="off"><h3>${mark(i)} ${nm(i)}</h3><p>${here(i)?`Jeszcze rozwiązuje test`:'Brak połączenia'}</p></div>`).join('')}</div>
+${host?`<button class="btn" data-a="show" ${all||Date.now()>S.end+3000?'':'disabled'}>Pokaż podium</button>${all?'':`<p class="note">${Date.now()>S.end+3000?'Czas minął. Podium pokaże tylko osoby, które skończyły.':'Jeśli ktoś wyjdzie w trakcie, podium odblokuje się po upływie czasu testu.'}</p>`}`:''}</div>`}
 const l=S.turn==S.n-1,solo=S.n==1;return`<div class="wrap"><h1>${l&&!solo?'Wszystkie testy skończone':`${nm(S.cur)}, to koniec testu`}</h1><p class="lead">${solo?'Wynik jest gotowy.':l?'Zawołaj pozostałych. Odsłaniacie razem.':'Wynik zostaje zamazany, dopóki nie skończą wszyscy.'}</p>
 <div class="seal">${S.ord.map((i,k)=>k<=S.turn?`<div><h3>${mark(i)} ${nm(i)}</h3><div class="num blur" aria-label="Wynik ukryty">188</div></div>`:`<div class="off"><h3>${mark(i)} ${nm(i)}</h3><p>Jeszcze przed testem</p></div>`).join('')}</div>
 <button class="btn" data-a="${l?'final':'next'}">${solo?'Pokaż wynik':l?'Jesteśmy wszyscy':`Teraz ${nm(S.ord[S.turn+1])}`}</button></div>`},
@@ -461,7 +472,7 @@ function bell(){const s=$('#bell');if(!s)return;const W=s.clientWidth,H=s.client
  return`<text x="${cx+g}" y="${y-20}" ${t} font-size="15" font-weight="700">${esc(S.names[x.i].slice(0,W<520?8:14))}</text><text x="${cx+g}" y="${y}" ${t} font-size="20" font-weight="900">${x.iq}</text>`}).join('')}
 function draw(){app.innerHTML=VIEW[S.v]();tick();if(ro)ro.disconnect();if($('#bell')){ro=new ResizeObserver(bell);ro.observe($('#bell'))}}
 function finish(){S.used[S.cur]=Math.min(total(),Math.max(1,Math.round(total()-(S.end-Date.now())/1000)));ask=false;S.done[S.cur]=1;if(S.on){S.on.P.d={id:S.on.gid,t:S.used[S.cur],a:S.ans[S.cur]};pub()}go('sealed')}
-function tick(){if(S.v=='ready'){const w=Math.ceil((S.end-total()*1000-Date.now())/1000);if(w>0)$('.clock').textContent=w;else go('test');return}
+function tick(){if(S.v=='sealed'&&S.on&&S.on.P.h&&Date.now()>S.end+3000&&$('[data-a=show][disabled]'))draw();if(S.v=='ready'){const w=Math.ceil((S.end-total()*1000-Date.now())/1000);if(w>0)$('.clock').textContent=w;else go('test');return}
  if(S.v!='test')return;const l=Math.ceil((S.end-Date.now())/1000);if(l<=0)return finish();const c=$('.clock');c.innerHTML=mmss(l).replace(':','<i>:</i>');c.classList.toggle('low',l<=60)}
 // burst of the players' shapes from behind the winner
 function party(){if(calm())return;const b=$('.gold .num').getBoundingClientRect(),box=document.createElement('div');box.className='cf';app.append(box);
@@ -500,7 +511,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.name=='len'){S.len=+t.va
 app.addEventListener('focusin',e=>{if(/^n\d$/.test(e.target.id))e.target.select()});
 addEventListener('keydown',e=>{if(S.v!='test'||ask||e.ctrlKey||e.metaKey||e.altKey)return;const q=S.q+(e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0);if(q!=S.q&&set()[q]!=null){S.q=q;save();draw()}else if(/^[1-8]$/.test(e.key))app.querySelectorAll('[data-o]')[e.key-1]?.click()});
 // a link with #pokoj-abcde opens straight on joining that room
-const hash=()=>{const m=/^#pokoj-([a-z0-9]{5})$/.exec(location.hash);if(m&&(!S.on||S.on.code!=m[1])&&(S.v=='start'||S.v=='lobby')){if(N)N.leave();N=null;L=[];S.on=null;S.v='start';S.mode='online';invite=m[1];return true}};
+const hash=()=>{const m=/^#pokoj-([a-z0-9]{5})$/.exec(location.hash);if(m&&(!S.on||S.on.code!=m[1])&&(S.on||S.v!='test')){if(N)N.leave();N=null;L=[];S.on=null;S.v='start';S.mode='online';invite=m[1];return true}};
 addEventListener('hashchange',()=>{if(hash())draw()});
 const start=d=>{if(d&&d.v&&d.n)S=Object.assign(fresh(),d);hash();draw();setInterval(tick,500);if(S.on)enter()};
 start();
