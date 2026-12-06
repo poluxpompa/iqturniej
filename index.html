@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MwQy74rlKfDCZSSIg2QMqyVPgXdkiC5O3AMP0XOpX7o='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<html lang="pl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-usauWHRtCxWJCmwGFblc5pwuL0NV5WELnIe9N6vphNc='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntfy.sh wss://ntfy.sh; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:title" content="Turniej IQ"><meta property="og:description" content="Test IQ dla paczki znajomych: lokalnie albo online, z podium na koniec.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://iqturniej.pl/"><link rel="canonical" href="https://iqturniej.pl/"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turniej IQ</title>
@@ -218,14 +218,11 @@ th,td{padding:10px 4px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .alt{margin:18px 0 0;font-size:17px}
 .linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit}
-.foot{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 36px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 22px}
-.foot a{color:inherit;font-weight:700;text-underline-offset:3px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><rect width="1.7" height="5" fill="#1b1516"/></pattern>
 <pattern id="x" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0 0H6M0 0V6" stroke="#1b1516" stroke-width="2.2"/></pattern></defs></svg>
 <main id="app"></main>
-<footer class="foot"><a href="prywatnosc.html">Polityka prywatności</a><a href="regulamin.html">Regulamin</a></footer>
 <script>if(top!==self){document.documentElement.textContent='';throw Error('framed')}
 
 {
@@ -375,7 +372,7 @@ const result=()=>(S.inc||who()).map(i=>({i,iq:iq(S.ans[i],set()),ok:good(i,set()
 const ROLL=p=>[0,3200,1700,1300][p]||800,PLACE=['','zwycięstwo','drugie miejsce','trzecie miejsce','czwarte miejsce','piąte miejsce','szóste miejsce'];
 const pick=(name,id,vals,cur,f)=>`<fieldset aria-labelledby="${id}">${vals.map(n=>`<label><input type="radio" name="${name}" id="${name}${n}" value="${n}" ${cur==n?'checked':''}><span>${f(n)}</span></label>`).join('')}</fieldset>`;
 let N=null,L=[],err='',invite='',relay='';
-const BUILD='mxb8ih5q';
+const BUILD='mxbdb0o5';
 const boss=()=>L.find(p=>p.h);
 const roomLink=()=>location.origin+location.pathname+'?v='+BUILD+'#pokoj-'+S.on.code;
 const pub=()=>{save();if(N)N.set(S.on.P)};
